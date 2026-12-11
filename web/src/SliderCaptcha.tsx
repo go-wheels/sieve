@@ -196,7 +196,7 @@ export function SliderCaptcha({ ref, endpoint, action, onSuccess, onReset }: Sli
       </>}
     </div>
     <div className="sieve-rail" ref={railRef}>
-      {status === "ready" && <span aria-hidden="true">向右拖动滑块</span>}
+      {status === "ready" && <span className="sieve-hint" aria-hidden="true">向右拖动滑块</span>}
       <button type="button" className="sieve-thumb" role="slider" aria-label="拼块位置"
         aria-description="用左右方向键移动拼块，按住 Shift 可加大步幅。按回车键验证，按 Esc 回到起点。"
         aria-valuemin={0} aria-valuemax={maxX} aria-valuenow={Math.round(pieceOffsetX)}

@@ -4,6 +4,19 @@ export const styles = `
 .sieve-land,.sieve-piece {position:absolute;display:block;user-select:none;pointer-events:none;max-width:none}
 .sieve-land {inset:0;width:100%;height:100%}.sieve-piece {filter:drop-shadow(0 1px 2px #162c3080)}
 .sieve-rail {position:relative;display:grid;place-items:center;height:44px;margin-top:10px;border-radius:8px;background:#ecf0ea;color:#52665d;user-select:none}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  @supports (background-clip:text) {
+    .sieve-hint {
+      background:linear-gradient(105deg,#223d31 42%,#5b7062 50%,#223d31 58%) 100% 50% / 260% 100% no-repeat;
+      background-clip:text;color:transparent;
+      animation:sieve-hint-sweep 2.6s ease-in-out infinite;
+    }
+  }
+}
+@keyframes sieve-hint-sweep {
+  from {background-position-x:100%}
+  65%,100% {background-position-x:0%}
+}
 .sieve-thumb {position:absolute;top:0;width:44px;height:44px;display:grid;place-items:center;box-sizing:border-box;padding:0;border:0;border-radius:8px;background:#25584c;color:white;cursor:grab;touch-action:none}
 .sieve-thumb:active {cursor:grabbing}.sieve-thumb:disabled {cursor:default;background:#617a6f}
 .sieve-footer {display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:6px;min-height:32px;font-size:13px}
