@@ -20,6 +20,7 @@ func TestMount(t *testing.T) {
 				t.Fatal("business handler called without a token")
 			})))
 			base := strings.TrimSuffix(prefix, "/")
+			widgetPath := base + "/" + sieve.WidgetFilename()
 			mux.HandleFunc("POST /signup", captcha.ProtectFunc("signup", func(http.ResponseWriter, *http.Request) {
 				t.Fatal("business function called without a token")
 			}))
@@ -27,8 +28,8 @@ func TestMount(t *testing.T) {
 				method, path string
 				status       int
 			}{
-				{"GET", base + "/widget.js", 200},
-				{"HEAD", base + "/widget.js", 200},
+				{"GET", widgetPath, 200},
+				{"HEAD", widgetPath, 200},
 				{"POST", base + "/key", 200},
 				{"POST", base + "/challenge", 200},
 				{"POST", base + "/verify", 415},
@@ -42,6 +43,9 @@ func TestMount(t *testing.T) {
 				mux.ServeHTTP(res, req)
 				if res.Code != tc.status {
 					t.Errorf("%s %s: got %d, want %d", tc.method, tc.path, res.Code, tc.status)
+				}
+				if tc.path == widgetPath && res.Header().Get("Cache-Control") != "public, max-age=31536000, immutable" {
+					t.Errorf("%s %s: unexpected Cache-Control %q", tc.method, tc.path, res.Header().Get("Cache-Control"))
 				}
 			}
 		})

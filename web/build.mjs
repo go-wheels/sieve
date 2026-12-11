@@ -1,7 +1,8 @@
 import { build } from "esbuild";
 import JavaScriptObfuscator from "javascript-obfuscator";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir, unlink, writeFile } from "node:fs/promises";
 
 const root = fileURLToPath(new URL("./", import.meta.url));
 const notices = await Promise.all(["react", "react-dom", "scheduler"].map(name =>
@@ -21,12 +22,30 @@ async function buildEntry(entry, outfile, options) {
     target: "browser-no-eval", seed: 1337, ignoreImports: true,
     stringArrayEncoding: ["base64"], stringArrayThreshold: 1, stringArrayRotate: false,
   }).getObfuscatedCode();
-  await build({ ...common, ...options, stdin: { contents: code, resolveDir: root },
+  return build({ ...common, ...options, stdin: { contents: code, resolveDir: root },
     outfile, minify: true });
 }
 
 await buildEntry("src/index.ts", "dist/index.js", { format: "esm", packages: "external" });
-await buildEntry("src/widget.tsx", "../assets/widget.js", { ...bundled, format: "iife", globalName: "Sieve" });
 await buildEntry("react-demo.tsx", "../examples/demo/public/react.js", { ...bundled, format: "esm" });
 await buildEntry("html-demo.js", "../examples/demo/public/html-demo.js", { format: "iife" });
+
+const widget = await buildEntry("src/widget.tsx", "widget.js", {
+  ...bundled, format: "iife", globalName: "Sieve", write: false,
+});
+const script = widget.outputFiles[0].contents;
+const hash = createHash("sha256").update(script).digest("hex").slice(0, 32);
+const filename = `widget.${hash}.js`;
+const assets = new URL("../assets/", import.meta.url);
+const template = await readFile(new URL("./index.html", import.meta.url), "utf8");
+const demo = new URL("../examples/demo/public/index.html", import.meta.url);
+await writeFile(new URL(filename, assets), script);
+await writeFile(demo, template.replace("{{widgetFilename}}", filename));
+
+// Keep only the current bundle in the Go package.
+for (const name of await readdir(assets)) {
+  if (name !== filename && /^widget\.[0-9a-f]{32}\.js$/.test(name)) {
+    await unlink(new URL(name, assets));
+  }
+}
 

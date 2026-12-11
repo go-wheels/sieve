@@ -8,6 +8,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path"
 
 	"github.com/go-wheels/sieve"
 	"github.com/go-wheels/sieve/adapters/sievehttp"
@@ -35,9 +36,13 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	files := http.NewServeMux()
-	files.Handle("GET /", http.FileServer(http.FS(public)))
-	mux.Handle("/", files)
+	files := http.FileServer(http.FS(public))
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" || path.Ext(r.URL.Path) == ".html" {
+			w.Header().Set("Cache-Control", "no-cache")
+		}
+		files.ServeHTTP(w, r)
+	})
 	if err = http.ListenAndServe("127.0.0.1:8080", mux); err != nil && !errors.Is(err, http.ErrServerClosed) {
 		log.Fatal(err)
 	}

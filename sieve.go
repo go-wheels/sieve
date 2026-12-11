@@ -4,9 +4,11 @@ package sieve
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	_ "embed"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
@@ -19,8 +21,16 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-//go:embed assets/widget.js
+//go:embed assets/widget.*.js
 var widgetScript []byte
+
+var widgetFilename = func() string {
+	hash := sha256.Sum256(widgetScript)
+	return fmt.Sprintf("widget.%x.js", hash[:16])
+}()
+
+// WidgetFilename returns the content-hashed script filename relative to the mount point.
+func WidgetFilename() string { return widgetFilename }
 
 const (
 	defaultChallengeTTL = 2 * time.Minute
@@ -99,9 +109,13 @@ func (s *Service) RegisterRoutes(prefix string, register func(method, route stri
 	if prefix != "" && (!strings.HasPrefix(prefix, "/") || path.Clean(prefix) != prefix) {
 		panic("sieve: route prefix must be a clean absolute path")
 	}
-	register(http.MethodGet, prefix+"/widget.js", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	register(http.MethodGet, prefix+"/"+WidgetFilename(), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
-		_, _ = w.Write(widgetScript)
+		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		w.Header().Set("Content-Length", strconv.Itoa(len(widgetScript)))
+		if r.Method != http.MethodHead {
+			_, _ = w.Write(widgetScript)
+		}
 	}))
 	register(http.MethodPost, prefix+"/key", noStore(s.issueEncryptionKey))
 	register(http.MethodPost, prefix+"/challenge", noStore(requireJSON(s.issueChallenge)))

@@ -27,6 +27,7 @@ func TestMountGroup(t *testing.T) {
 		}
 	})
 	captcha := sieveecho.Mount(group, "/captcha/", sieve.New())
+	widgetPath := "/captcha/" + sieve.WidgetFilename()
 	group.POST("/login", func(c *echo.Context) error {
 		t.Fatal("business handler called without a token")
 		return nil
@@ -35,8 +36,8 @@ func TestMountGroup(t *testing.T) {
 		method, path string
 		status       int
 	}{
-		{"GET", "/captcha/widget.js", 200},
-		{"HEAD", "/captcha/widget.js", 200},
+		{"GET", widgetPath, 200},
+		{"HEAD", widgetPath, 200},
 		{"POST", "/captcha/key", 200},
 		{"POST", "/captcha/challenge", 200},
 		{"POST", "/captcha/verify", 415},
@@ -48,6 +49,9 @@ func TestMountGroup(t *testing.T) {
 		e.ServeHTTP(res, req)
 		if res.Code != tc.status || res.Header().Get("X-App") != "demo" {
 			t.Errorf("%s %s: HTTP %d, group header %q", tc.method, tc.path, res.Code, res.Header().Get("X-App"))
+		}
+		if tc.path == widgetPath && res.Header().Get("Cache-Control") != "public, max-age=31536000, immutable" {
+			t.Errorf("%s %s: unexpected Cache-Control %q", tc.method, tc.path, res.Header().Get("Cache-Control"))
 		}
 	}
 }

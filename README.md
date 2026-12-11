@@ -55,11 +55,11 @@ e.POST("/login", login, captcha.Require("login"))
 
 前端的挂载路径和用途名须与后端一致。生产页面使用 HTTPS，本地开发可使用 `localhost` 或 `127.0.0.1`。
 
-**普通网页**可以直接加载 Go 服务提供的脚本。验证通过时保存凭证，换题时清空凭证。[HTML 表单示例](web/html-demo.js)
+**普通网页**从挂载路径加载带内容哈希的脚本。使用 Go 的 `html/template` 时，将 `path.Join("/api/sieve", sieve.WidgetFilename())` 作为 `WidgetURL` 传给模板。验证通过时保存凭证，换题时清空凭证。[HTML 表单示例](web/html-demo.js)
 
 ```html
 <div id="captcha"></div>
-<script src="/api/sieve/widget.js"></script>
+<script src="{{.WidgetURL}}"></script>
 <script>
   const client = Sieve.createClient("/api/sieve", "login");
   let token = "";
@@ -70,6 +70,8 @@ e.POST("/login", login, captcha.Require("login"))
   });
 </script>
 ```
+
+**静态 HTML** 在生成页面时把文件名写入 `<script src>`。在业务项目中运行 `go list -f '{{range .EmbedFiles}}{{println .}}{{end}}' github.com/go-wheels/sieve` 可以得到当前依赖内嵌的 `assets/widget.<hash>.js`。取文件名并拼到挂载路径后即可。本仓库的前端构建会自动生成带完整地址的[静态 HTML 示例](examples/demo/public/index.html)。
 
 **React 项目**使用 `sieve-react` 导出的 `SliderCaptcha` 和 `createClient`。在本仓库的 `web/` 目录执行 `npm ci` 和 `npm pack`，然后在业务项目中用 `npm install <生成的 .tgz 文件路径>` 安装。组件的 `onSuccess` 和 `onReset` 分别用于保存和清空凭证。[React 表单示例](web/react-demo.tsx)
 
@@ -94,6 +96,10 @@ const response = await fetch("/login", {
 
 将选项传给 `sieve.New(...)`。多实例部署时，各副本使用同一 Redis 实例和命名空间，以便在不同副本上签发和消费凭证。需要 Redis 6.2 或更高版本，客户端由业务方创建和关闭。运行示例时可用 `SIEVE_REDIS_ADDR` 指定 Redis 地址。
 
+**Nginx 和 CDN** 可以将成功返回的 `widget.<hash>.js` 缓存一年。Go 路由会发送 `Cache-Control: public, max-age=31536000, immutable`。对引用脚本的入口 HTML 设置 `Cache-Control: no-cache`，让浏览器和 CDN 每次复用页面前校验版本。验证码 API 继续使用 `no-store`。
+
+滚动发布时，先把新版本的 `assets/widget.<hash>.js` 发布到所有回源节点可访问的静态目录或对象存储，并确认通过公开脚本地址可以取到文件，再切换 HTML。共享静态源应对成功的脚本响应设置相同的长期缓存头，并在旧页面和回滚仍可能引用时保留旧文件。每个 Go 二进制只提供它内嵌的那个版本。
+
 <details>
 <summary>HTTP 接口速查</summary>
 
@@ -101,7 +107,7 @@ const response = await fetch("/login", {
 
 | 接口 | 用途 |
 | --- | --- |
-| `GET /widget.js` | 加载浏览器挂件 |
+| `GET /widget.<hash>.js` | 加载浏览器挂件，文件名由 `sieve.WidgetFilename()` 提供 |
 | `POST /challenge` | 提交 `{action}`，获取题目 ID、拼图图片和尺寸 |
 | `POST /key` | 领取加密作答或业务凭证所需的一次性公钥 |
 | `POST /verify` | 提交 `{id, proof}`，验证成功后在 `token` 字段返回加密凭证 |
