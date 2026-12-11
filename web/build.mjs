@@ -1,4 +1,5 @@
 import { build } from "esbuild";
+import { transformSync } from "@swc/wasm";
 import JavaScriptObfuscator from "javascript-obfuscator";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -22,12 +23,20 @@ async function buildEntry(entry, outfile, options) {
     target: "browser-no-eval", seed: 1337, ignoreImports: true,
     stringArrayEncoding: ["base64"], stringArrayThreshold: 1, stringArrayRotate: false,
   }).getObfuscatedCode();
-  return build({ ...common, ...options, stdin: { contents: code, resolveDir: root },
+  // Lower the linked dependencies too, then keep SWC's helpers inside the widget's IIFE.
+  const linked = await build({ ...common, external: options.external, format: "esm", write: false,
+    stdin: { contents: code, resolveDir: root } });
+  const legacy = transformSync(linked.outputFiles[0].text, {
+    swcrc: false, configFile: false, jsc: { target: "es5" }, module: { type: "es6" },
+  });
+  return build({ ...common, ...options, target: "es5", stdin: { contents: legacy.code, resolveDir: root },
     outfile, minify: true });
 }
 
-await buildEntry("src/index.ts", "dist/index.js", { format: "esm", packages: "external" });
-await buildEntry("react-demo.tsx", "../examples/demo/public/react.js", { ...bundled, format: "esm" });
+await buildEntry("src/index.ts", "dist/index.js", {
+  format: "esm", external: ["react", "react-dom"], banner: { js: "/*! jose\n" + joseNotice + "*/" },
+});
+await buildEntry("react-demo.tsx", "../examples/demo/public/react.js", { ...bundled, format: "iife" });
 await buildEntry("html-demo.js", "../examples/demo/public/html-demo.js", { format: "iife" });
 
 const widget = await buildEntry("src/widget.tsx", "widget.js", {

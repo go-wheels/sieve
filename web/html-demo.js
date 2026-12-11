@@ -15,7 +15,7 @@ form.addEventListener("submit", async event => {
   token = ""; submit.disabled = true;
   result.textContent = "正在模拟登录…";
   try {
-    const response = await fetch("/login", { method: "POST", redirect: "error",
+    const response = await fetch("/login", { method: "POST", credentials: "same-origin", redirect: "error",
       headers: { ...await client.tokenHeaders(loginToken), "Content-Type": "application/json" },
       body: JSON.stringify({ rememberMe: false }),
     });

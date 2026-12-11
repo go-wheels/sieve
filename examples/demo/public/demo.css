@@ -1,9 +1,9 @@
 * {box-sizing:border-box}
 body {margin:0;min-height:100vh;background:#f4f4ed;color:#203e34;font:16px/1.5 "DM Sans",system-ui,sans-serif}
-main {width:min(100% - 36px,360px);margin:clamp(32px,9vh,92px) auto}
-nav {display:flex;align-items:center;gap:16px;padding-bottom:18px;border-bottom:1px solid #cbd4c9}
+main {width:calc(100% - 36px);max-width:360px;margin:9vh auto;margin:clamp(32px,9vh,92px) auto}
+nav {display:flex;align-items:center;padding-bottom:18px;border-bottom:1px solid #cbd4c9}
 nav strong {margin-right:auto;font:italic 32px/1 Georgia,serif;color:#265749}
-nav a {color:#55685e;font-size:14px;text-decoration:none}
+nav a {margin-left:16px;color:#55685e;font-size:14px;text-decoration:none}
 nav a[aria-current] {color:#203e34;text-decoration:underline;text-underline-offset:5px}
 h1 {margin:28px 0 16px;font-size:28px;letter-spacing:-.04em}
 .submit {width:100%;padding:12px;margin-top:14px;border:0;border-radius:8px;background:#25584c;color:white;font:inherit;cursor:pointer}

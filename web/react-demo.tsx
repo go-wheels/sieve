@@ -14,7 +14,7 @@ function LoginForm() {
     setToken("");
     setResult("正在模拟登录…");
     try {
-      const response = await fetch("/login", { method: "POST", redirect: "error",
+      const response = await fetch("/login", { method: "POST", credentials: "same-origin", redirect: "error",
         headers: { ...await client.tokenHeaders(token), "Content-Type": "application/json" },
         body: JSON.stringify({ rememberMe: false }),
       });

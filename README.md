@@ -55,18 +55,23 @@ e.POST("/login", login, captcha.Require("login"))
 
 前端的挂载路径和用途名须与后端一致。生产页面使用 HTTPS，本地开发可使用 `localhost` 或 `127.0.0.1`。
 
+内嵌挂件和两个示例都使用 ES5 语法，可用普通 `<script>` 加载。运行时需要 Promise、Map、Symbol 等基础 API，以及 Fetch、TextEncoder、TextDecoder 和 Web Crypto（P-256 ECDH、SHA-256、AES-GCM）。缺少 Pointer Events 的浏览器可使用鼠标、触摸或键盘完成拼图。React 包保留 ES 模块入口，宿主项目需按自己的目标浏览器打包 React 和业务代码。
+
+HTML 和 React 示例均已在 Chromium 49.0.2623.75（Electron 0.37.8）和 Chromium 64.0.3240.0 上实测通过，覆盖取题、验证和携带凭证提交登录。
+
 **普通网页**从挂载路径加载带内容哈希的脚本。使用 Go 的 `html/template` 时，将 `path.Join("/api/sieve", sieve.WidgetFilename())` 作为 `WidgetURL` 传给模板。验证通过时保存凭证，换题时清空凭证。[HTML 表单示例](web/html-demo.js)
 
 ```html
-<div id="captcha"></div>
+<div id="captcha">正在加载拼图… 若长时间未显示，请升级浏览器后重试。</div>
 <script src="{{.WidgetURL}}"></script>
 <script>
-  const client = Sieve.createClient("/api/sieve", "login");
-  let token = "";
-  const widget = Sieve.mount(document.getElementById("captcha"), {
-    ...client,
-    onSuccess(value) { token = value; },
-    onReset() { token = ""; }
+  var client = Sieve.createClient("/api/sieve", "login");
+  var token = "";
+  var widget = Sieve.mount(document.getElementById("captcha"), {
+    endpoint: client.endpoint,
+    action: client.action,
+    onSuccess: function (value) { token = value; },
+    onReset: function () { token = ""; }
   });
 </script>
 ```
@@ -78,13 +83,15 @@ e.POST("/login", login, captcha.Require("login"))
 **提交表单**时，将当前凭证保存到局部变量 `loginToken`，然后清空表单中的凭证状态并禁用提交按钮。用同一个客户端生成 `X-Sieve-Token` 请求头，用户名、密码等字段照常放在请求体里。
 
 ```js
-const headers = await client.tokenHeaders(loginToken);
-const response = await fetch("/login", {
-  method: "POST", headers, body: new FormData(form), redirect: "error"
+client.tokenHeaders(loginToken).then(function (headers) {
+  return fetch("/login", {
+    method: "POST", headers: headers, body: new FormData(form),
+    credentials: "same-origin", redirect: "error"
+  });
 });
 ```
 
-请求结束后，在 `finally` 中调用 `widget.reset()`（React 使用 `ref.current?.reset()`），让用户可以再次验证。
+无论请求成功还是失败，都要调用 `widget.reset()`（React 使用 `ref.current?.reset()`），让用户可以再次验证。
 
 ## 有效期与部署
 
