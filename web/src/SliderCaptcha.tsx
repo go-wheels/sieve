@@ -188,7 +188,7 @@ export function SliderCaptcha({ ref, endpoint, action, onSuccess, onReset }: Sli
     <style>{styles}</style>
     <div className="sieve-scene" style={{ aspectRatio: puzzle ? puzzle.width + "/" + puzzle.height : "320/172" }}>
       {puzzle && <>
-        <img className="sieve-land" src={puzzle.background} alt="带缺口的山景拼图" draggable={false} />
+        <img className="sieve-land" src={puzzle.background} alt="带缺口的拼图底图" draggable={false} />
         <img className="sieve-piece" src={puzzle.piece} alt="" draggable={false} style={{
           width: puzzle.pieceSize / puzzle.width * 100 + "%",
           left: pieceOffsetX / puzzle.width * 100 + "%", top: puzzle.pieceY / puzzle.height * 100 + "%",
