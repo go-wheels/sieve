@@ -212,7 +212,10 @@ export function SliderCaptcha({ ref, endpoint, action, onSuccess, onReset }: Sli
         }}
         onLostPointerCapture={cancelGesture} onPointerCancel={cancelGesture}
         onKeyDown={handleKeyDown} onBlur={() => { if (gestureRef.current?.pointerId === null) cancelGesture(); }}>
-        <span aria-hidden="true">⇥</span>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M5 6l6 6-6 6M13 6l6 6-6 6" />
+        </svg>
       </button>
     </div>
     <div className="sieve-footer">
