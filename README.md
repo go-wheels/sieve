@@ -76,7 +76,7 @@ HTML 和 React 示例均已在 Chromium 49.0.2623.75（Electron 0.37.8）和 Chr
 </script>
 ```
 
-**静态 HTML** 在生成页面时把文件名写入 `<script src>`。在业务项目中运行 `go list -f '{{range .EmbedFiles}}{{println .}}{{end}}' github.com/go-wheels/sieve` 可以得到当前依赖内嵌的 `assets/widget.<hash>.js`。取文件名并拼到挂载路径后即可。本仓库的前端构建会自动生成带完整地址的[静态 HTML 示例](examples/demo/public/index.html)。
+**静态 HTML** 在生成页面时把文件名写入 `<script src>`。在业务项目中运行 `go list -f '{{range .EmbedFiles}}{{println .}}{{end}}' github.com/go-wheels/sieve` 可以列出内嵌文件，其中也包含拼图底图。选择匹配 `assets/widget.<hash>.js` 的那一行，取文件名并拼到挂载路径后即可。本仓库的前端构建会自动生成带完整地址的[静态 HTML 示例](examples/demo/public/index.html)。
 
 **React 项目**使用 `sieve-react` 导出的 `SliderCaptcha` 和 `createClient`。在本仓库的 `web/` 目录执行 `npm ci` 和 `npm pack`，然后在业务项目中用 `npm install <生成的 .tgz 文件路径>` 安装。组件的 `onSuccess` 和 `onReset` 分别用于保存和清空凭证。[React 表单示例](web/react-demo.tsx)
 

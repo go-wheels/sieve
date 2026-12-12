@@ -30,7 +30,10 @@ func newPuzzle() (puzzle, int, error) {
 	var seed [32]byte
 	rand.Read(seed[:])
 	rng := prng.New(prng.NewChaCha8(seed))
-	backgroundImage := landscape(rng)
+	backgroundImage, err := landscape(rng)
+	if err != nil {
+		return puzzle{}, 0, err
+	}
 	// Keep the cutout clear of the piece at its starting position.
 	targetX := pieceSize + rng.IntN(boardWidth-2*pieceSize-6)
 	pieceY := 5 + rng.IntN(boardHeight-pieceSize-10)
