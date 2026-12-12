@@ -43,16 +43,20 @@ func inConnector(e edge, along, outward float64) bool {
 }
 
 func jigsaw(top, right, bottom, left edge) pieceShape {
+	// Sample the original 50-unit design so tabs, sockets and corners scale together.
+	const designSize = 50.0
+	const scale = designSize / pieceSize
 	margin := func(e edge) float64 {
 		if e == tab {
 			return 12
 		}
 		return 5
 	}
-	x0, x1 := margin(left), pieceSize-margin(right)
-	y0, y1 := margin(top), pieceSize-margin(bottom)
+	x0, x1 := margin(left), designSize-margin(right)
+	y0, y1 := margin(top), designSize-margin(bottom)
 	cx, cy := (x0+x1)/2, (y0+y1)/2
 	contains := func(x, y float64) bool {
+		x, y = x*scale, y*scale
 		switch {
 		case inConnector(top, x-cx+1.5, y0-y):
 			return top == tab

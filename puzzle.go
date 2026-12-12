@@ -13,7 +13,7 @@ import (
 const (
 	boardWidth  = 320
 	boardHeight = 172
-	pieceSize   = 50
+	pieceSize   = 60
 )
 
 type puzzle struct {
@@ -31,7 +31,8 @@ func newPuzzle() (puzzle, int, error) {
 	rand.Read(seed[:])
 	rng := prng.New(prng.NewChaCha8(seed))
 	backgroundImage := landscape(rng)
-	targetX := 48 + rng.IntN(boardWidth-pieceSize-54)
+	// Keep the cutout clear of the piece at its starting position.
+	targetX := pieceSize + rng.IntN(boardWidth-2*pieceSize-6)
 	pieceY := 5 + rng.IntN(boardHeight-pieceSize-10)
 	shape := pieceShapes[rng.IntN(len(pieceShapes))]
 	if rng.IntN(2) == 0 {

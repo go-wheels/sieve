@@ -40,6 +40,7 @@ func TestDarkCutoutRim(t *testing.T) {
 	}
 	// A square fixture isolates edge lighting from the choice of jigsaw shape.
 	box := image.Rect(5, 5, pieceSize-5, pieceSize-5)
+	lo, mid, hi := box.Min.X, pieceSize/2, box.Max.X-1
 	mask := func(x, y int) uint8 {
 		if image.Pt(x, y).In(box) {
 			return 255
@@ -50,13 +51,13 @@ func TestDarkCutoutRim(t *testing.T) {
 		img := image.NewRGBA(image.Rect(0, 0, pieceSize, pieceSize))
 		draw.Draw(img, img.Bounds(), image.NewUniform(ground), image.Point{}, draw.Src)
 		cutPiece(img, 0, 0, mask)
-		for _, p := range []image.Point{{25, 5}, {5, 25}, {25, 44}, {44, 25}} {
+		for _, p := range []image.Point{{mid, lo}, {lo, mid}, {mid, hi}, {hi, mid}} {
 			contrast := (luminance(img.RGBAAt(p.X, p.Y)) + 0.05) / (luminance(ground) + 0.05)
 			if contrast < 3 {
 				t.Errorf("rim at %v on %v: contrast %.2f, want at least 3", p, ground, contrast)
 			}
 		}
-		if luminance(img.RGBAAt(25, 44)) <= luminance(img.RGBAAt(25, 5)) {
+		if luminance(img.RGBAAt(mid, hi)) <= luminance(img.RGBAAt(mid, lo)) {
 			t.Error("lower lip lost its highlight")
 		}
 	}

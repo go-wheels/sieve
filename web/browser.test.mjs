@@ -82,6 +82,7 @@ async function checkLegacyFrameDrag(browser) {
     await ready.waitFor();
     await slider.focus();
     const box = await slider.boundingBox();
+    const scene = await frame.locator(".sieve-land").boundingBox();
     const x = box.x + box.width / 2, y = box.y + box.height / 2;
     for (const cancelBy of ["missed mouseup", "frame blur"]) {
       await page.mouse.move(x, y);
@@ -89,6 +90,9 @@ async function checkLegacyFrameDrag(browser) {
       await page.mouse.move(x + 50, y, {steps: 4});
       await frame.locator('[role="slider"]:not([aria-valuenow="0"])').waitFor({timeout: 3000});
       if (cancelBy === "missed mouseup") {
+        await page.mouse.move(scene.x + scene.width, y);
+        const piece = await frame.locator(".sieve-piece").boundingBox();
+        assert.ok(Math.abs(piece.x + piece.width - (scene.x + scene.width)) <= 1, "piece should align with the right edge");
         // The first move after a release outside the window reports no pressed buttons.
         await slider.dispatchEvent("mousemove", {buttons: 0, clientX: 100, clientY: 20});
       } else {

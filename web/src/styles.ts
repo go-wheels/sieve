@@ -7,7 +7,7 @@ export const styles = `
 @media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
   @supports (background-clip:text) {
     .sieve-hint {
-      background:linear-gradient(105deg,#223d31 42%,#5b7062 50%,#223d31 58%) 100% 50% / 260% 100% no-repeat;
+      background:linear-gradient(105deg,#142f25 40%,#5c7164 48%,#5c7164 52%,#142f25 60%) 100% 50% / 260% 100% no-repeat;
       background-clip:text;color:transparent;
       animation:sieve-hint-sweep 2.6s ease-in-out infinite;
     }
